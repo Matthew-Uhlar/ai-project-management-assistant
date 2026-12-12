@@ -1,40 +1,19 @@
-name: CI
-
-# Runs the tests and the frontend build on every push and pull request.
-# Code arrives here from the Portfolio repo, which runs the same checks.
-on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
-
+name: Project Pilot
+on: [push, pull_request]
 permissions:
   contents: read
-
 jobs:
-  backend:
-    name: .NET tests
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-java@v4
         with:
-          dotnet-version: '8.0.x'
-      - name: Test
-        run: dotnet test backend/ProjectAssistant.Api.Tests --logger "console;verbosity=normal"
-
-  frontend:
-    name: Frontend build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
+          distribution: temurin
+          java-version: '21'
+      - run: mvn -B -ntp verify -f spring-api/pom.xml
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - name: Install
-        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Type check and build
-        run: npm run build
+          node-version: '22'
+      - run: npm install && npm run build
+        working-directory: frontend
